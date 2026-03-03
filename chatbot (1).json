@@ -1,0 +1,158 @@
+{
+  "name": "chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"reply\": {{$json.output.toJsonString()}}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "9965db15-c3b3-429c-98a5-10fb3e629042",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        128,
+        208
+      ],
+      "id": "d202bebc-a0f2-4e07-98ff-b22a84641d43",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "IvjwLUQYUEvpwvQJ",
+          "name": "Groq account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User message: {{$json.body.message}}\n\nReply like a helpful chatbot.",
+        "options": {
+          "systemMessage": "=You are a professional AI assistant.\nAlways answer clearly and smartly.\nIf user asks in Hindi, reply in Hindi.\nIf user asks in English, reply in English.\nIf user asks for address, always give full proper formatted address.\nIf you don’t know something, say politely you don’t know.\nGive structured and professional answers.\n\nRemember previous messages from memory."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "7ae2ca8b-9eec-46fb-98a9-e6836c9bf8c5",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chatbot1",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "b72840a6-c28f-49c2-a4f3-0663a32393e9",
+      "name": "Webhook",
+      "webhookId": "54794169-dc3c-4fc2-a81f-1deb6b973502",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "chat_session_1 ",
+        "databaseName": "n8n_database",
+        "contextWindowLength": 8
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryMongoDbChat",
+      "typeVersion": 1,
+      "position": [
+        256,
+        208
+      ],
+      "id": "7d40b2c2-b2b2-4925-8980-62268be14b0a",
+      "name": "MongoDB Chat Memory",
+      "credentials": {
+        "mongoDb": {
+          "id": "k00kr4BLzynNCMgB",
+          "name": "MongoDB account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "07b1b455-f683-4475-9068-494c3a1a6108",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "950daa44ecadf52484e16cbc71786f42c34108ce26fa37e1a4ccc61115d67a35"
+  },
+  "id": "qnmLTHHiCpquY3dx",
+  "tags": []
+}
